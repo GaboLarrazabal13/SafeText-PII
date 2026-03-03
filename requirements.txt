@@ -11,6 +11,5 @@ streamlit==1.32.0
 pydantic==2.6.3
 python-dotenv==1.0.1
 
-# Development / testing
-pytest==7.4.2
-mypy==1.6.2
+# dev dependencies (not installed in container)
+# see requirements-dev.txt for tests and linting
