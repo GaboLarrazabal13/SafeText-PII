@@ -1,0 +1,50 @@
+name: PR Validator
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  validate-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Save PR body to file
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const body = context.payload.pull_request && context.payload.pull_request.body ? context.payload.pull_request.body : "";
+            fs.writeFileSync('pr_body.txt', body || '');
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run semantic validator on PR body
+        id: validate
+        continue-on-error: true
+        run: |
+          python scripts/semantic_validator.py pr_body.txt
+      - name: Comment on PR when semantic validation fails
+        if: steps.validate.outcome == 'failure'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: 'Semantic validation failed: please ensure your response complies with `linters/semantic_linter.md`.'
+            });
+      - name: Fail if validator detected problems
+        if: steps.validate.outcome == 'failure'
+        run: exit 1
