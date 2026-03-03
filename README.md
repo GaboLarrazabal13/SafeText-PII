@@ -18,9 +18,11 @@ README.md
 ```bash
 python -m venv venv
 source venv/bin/activate  # o `venv\Scripts\activate` en Windows
-pip install -r requirements.txt
-python -m spacy download es_core_news_lg  # ya incluido en requirements\n```
-
+pip install -r requirements.txt        # runtime deps
+# para desarrollo/probar se usan:
+# pip install -r requirements-dev.txt
+python -m spacy download es_core_news_lg  # ya incluido en requirements
+```
 ## Uso básico
 
 ```python
